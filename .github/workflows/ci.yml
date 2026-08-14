@@ -1,0 +1,14 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: backend/package.json}
+      - run: cd backend && npm install
+      - run: cd backend && npm test
+      - run: cd backend && npm run lint
+      - run: docker build -t managed-invoicing-backend:ci ./backend
+      - run: docker build -t managed-invoicing-frontend:ci ./frontend
